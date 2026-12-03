@@ -1,10 +1,15 @@
 ---
-- robertdebock.bootstrap
-- robertdebock.buildtools
-- robertdebock.core_dependencies
-- robertdebock.epel
-- robertdebock.haproxy
-- robertdebock.hostname
-- robertdebock.httpd
-- robertdebock.openssl
-- robertdebock.python_pip
+roles:
+  - name: robertdebock.bootstrap
+  - name: robertdebock.buildtools
+  - name: robertdebock.core_dependencies
+  - name: robertdebock.epel
+  - name: robertdebock.haproxy
+  - name: robertdebock.httpd
+  - name: robertdebock.openssl
+  - name: robertdebock.python_pip
+
+collections:
+  - name: ansible.posix
+  - name: community.crypto
+  - name: community.general

@@ -1,0 +1,42 @@
+#!/usr/bin/env ansible-playbook
+---
+- name: Verify the backends
+  hosts: backends
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check that httpd answers over https
+      ansible.builtin.uri:
+        url: https://127.0.0.1/
+        validate_certs: false
+        status_code: [200, 403]
+
+- name: Verify the frontend
+  hosts: frontends
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check that haproxy answers over http and https
+      ansible.builtin.uri:
+        url: "{{ item }}://127.0.0.1/"
+        validate_certs: false
+        status_code: [200, 403]
+      loop:
+        - http
+        - https
+
+    - name: Read the haproxy statistics
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:1936/stats;csv"
+        return_content: true
+      register: verify_stats
+
+    # In the CSV, field 1 is the proxy, field 2 the server and field 18 its status.
+    - name: Check that every backend server is up
+      ansible.builtin.assert:
+        that:
+          - verify_stats.content is regex('(?m)^backend,' ~ item ~ ',([^,]*,){15}UP,')
+        fail_msg: "{{ item }} is not UP in haproxy"
+      loop: "{{ groups['backends'] }}"

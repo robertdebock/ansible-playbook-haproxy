@@ -1,0 +1,33 @@
+---
+name: Lint
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install ansible-lint
+        run: pip install ansible-core ansible-lint yamllint
+
+      - name: Install roles and collections
+        run: ansible-galaxy install -r roles/requirements.yml
+
+      - name: ansible-lint
+        run: ansible-lint --offline
+
+      # The OrbStack provider only ships macOS builds, so `terraform validate`
+      # can't run here; the harness validates on a Mac.
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive orbstack

@@ -1,6 +1,0 @@
----
-- name: do nothing because provisioning in Vagrant is sub-optimal
-  hosts: all
-  gather_facts: no
-
-  tasks: []
