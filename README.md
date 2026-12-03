@@ -45,4 +45,22 @@ ansible-playbook playbook.yml
 
 ## Testing
 
-Now check the IP of a frontend instance using `vagrant ssh-config` and point your brower to that IP using `https://`.
+The test machines run on [OrbStack](https://orbstack.dev) (macOS), created with
+the [robertdebock/orbstack](https://registry.terraform.io/providers/robertdebock/orbstack/latest)
+Terraform provider. `orbstack/` creates `pb-haproxy-frontend-01`,
+`pb-haproxy-backend-01` and `pb-haproxy-backend-02` (Fedora 44) and writes
+`inventory.yml`.
+
+```bash
+terraform -chdir=orbstack init
+terraform -chdir=orbstack apply
+ansible-galaxy install -r roles/requirements.yml
+ansible-playbook playbook.yml
+ansible-playbook verify.yml
+terraform -chdir=orbstack destroy
+```
+
+`verify.yml` checks that httpd and haproxy answer and that haproxy reports
+every backend as `UP`. HAProxy listens on the frontend's IP address
+(`terraform -chdir=orbstack output` or `orb list`), ports 80 and 443; the
+statistics page is on port 1936 (`/stats`).
