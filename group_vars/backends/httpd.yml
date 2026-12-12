@@ -1,0 +1,3 @@
+---
+# Serve https too: haproxy connects to the backends on port 443.
+https_ssl_enable: true

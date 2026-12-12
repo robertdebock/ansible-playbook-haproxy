@@ -5,6 +5,11 @@
   become: true
   gather_facts: false
 
+  vars:
+    # The machines log in as an unprivileged user. A play variable: the role's
+    # argument spec does not list bootstrap_become, so it can't be a role parameter.
+    bootstrap_become: true
+
   roles:
     - role: robertdebock.bootstrap
     - role: robertdebock.epel
